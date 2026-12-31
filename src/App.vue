@@ -8,7 +8,7 @@
     <video class="video" id="video" ref="video" autoplay v-if="!iphone"></video>
     <div class="photograph" v-if="iphone">
         <a-button type="danger" size="large">拍照 - 扫描解析二维码 / 条形码</a-button>
-        <input class="file" type="file" ref="camera" capture="camera" accept="image/*" @change="change" />
+        <input class="file" type="file" ref="camera" capture="environment" accept="image/*" @change="change" />
         <img id="preview" alt="preview" v-if="preview" />
     </div>
     <a-modal v-model:visible="modalVisible" centered title="温馨提示：扫描解析成功" okText="刷新后再次进行识别操作" cancelText="关闭" @ok="reload" @cancel="cancel">
@@ -60,17 +60,11 @@
                                 duration: 0
                             })
                         } else {
-                            let id = devices[0].deviceId
-                            for (let i = 0; i < devices.length; i++) {
-                                if (
-                                    devices[i].label.indexOf('back') !== -1 ||
-                                    devices[i].label.indexOf('RGB') !== -1
-                                ) {
-                                    id = devices[i].deviceId
-                                    break
-                                }
-                            }
-                            this.decode(id)
+                            const rear = devices.find(device =>
+                                /\b(back|rear|environment)\b|[后後]置/i.test(device.label)
+                            )
+                            // 首次授权前设备名可能为空，交给 ZXing 按 environment 优先选择。
+                            this.decode(rear?.deviceId)
                         }
                     }).catch((err) => {
                         this.errMsg = err
